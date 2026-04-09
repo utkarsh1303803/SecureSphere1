@@ -39,7 +39,7 @@ export default function HomeScreen() {
 
   const featureCards = [
     { icon: '📞', label: 'Call\nProtection', route: 'LiveCall' },
-    { icon: '🔗', label: 'Link /\nEmail\nScanner', route: 'Help' },
+    { icon: '🔍', label: 'Call\nDetection', route: 'CallDetection' },
     { icon: '🕐', label: 'Call\nHistory', route: 'CallLog' },
     { icon: '📚', label: 'Learning\nZone', route: 'Help' },
   ];
