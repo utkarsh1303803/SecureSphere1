@@ -1,7 +1,7 @@
 {
     "expo": {
-        "name": "EcoShield",
-        "slug": "ecoshield",
+        "name": "SecureSphere",
+        "slug": "securesphere",
         "version": "1.0.0",
         "sdkVersion": "50.0.0",
         "orientation": "portrait",
@@ -14,7 +14,7 @@
         ],
         "ios": {
             "supportsTablet": false,
-            "bundleIdentifier": "com.ecoshield.app",
+            "bundleIdentifier": "com.securesphere.app",
             "infoPlist": {
                 "NSCameraUsageDescription": "Camera needed for evidence complaints and QR scanning",
                 "NSPhotoLibraryUsageDescription": "Photo library needed for attaching evidence",
@@ -22,7 +22,7 @@
             }
         },
         "android": {
-            "package": "com.ecoshield.app",
+            "package": "com.securesphere.app",
             "permissions": [
                 "CAMERA",
                 "ACCESS_FINE_LOCATION",
@@ -37,21 +37,21 @@
             [
                 "expo-camera",
                 {
-                    "cameraPermission": "Allow EcoShield to access your camera"
+                    "cameraPermission": "Allow SecureSphere to access your camera"
                 }
             ],
             [
                 "expo-media-library",
                 {
-                    "photosPermission": "Allow EcoShield to access your photos",
-                    "savePhotosPermission": "Allow EcoShield to save photos",
+                    "photosPermission": "Allow SecureSphere to access your photos",
+                    "savePhotosPermission": "Allow SecureSphere to save photos",
                     "isAccessMediaLocationEnabled": true
                 }
             ],
             [
                 "expo-location",
                 {
-                    "locationWhenInUsePermission": "Allow EcoShield to access your location for geotagging alerts"
+                    "locationWhenInUsePermission": "Allow SecureSphere to access your location for geotagging alerts"
                 }
             ]
         ]

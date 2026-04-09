@@ -7,27 +7,28 @@ import {
   StyleSheet,
   Dimensions,
   StatusBar,
+  Switch,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
-
-type NavigationProp = StackNavigationProp<RootStackParamList>;
 import { LinearGradient } from 'expo-linear-gradient';
 
+type NavigationProp = StackNavigationProp<RootStackParamList>;
+
 const { width } = Dimensions.get('window');
-const CARD_SIZE = (width - 48 - 12) / 2; // 2 columns, 16px side padding each side, 12px gap
 
 export default function HomeScreen() {
+  const [offlineMode, setOfflineMode] = useState(true);
   const [activeTab, setActiveTab] = useState('Home');
   const navigation = useNavigation<NavigationProp>();
 
   const handleTabPress = (tabName: string) => {
     const routeMap: Record<string, keyof RootStackParamList> = {
       'Call Log': 'CallLog',
+      'Scans': 'Contacts',
       'Contacts': 'Contacts',
       'Settings': 'Settings',
-      'Help': 'Help',
     };
     if (routeMap[tabName]) {
       navigation.navigate(routeMap[tabName]);
@@ -36,26 +37,25 @@ export default function HomeScreen() {
     }
   };
 
-  const tabs = [
-    { name: 'Home', icon: '🏠' },
-    { name: 'Call Log', icon: '🕐' },
-    { name: 'Contacts', icon: '👤' },
-    { name: 'Settings', icon: '⚙️' },
-    { name: 'Help', icon: '❓' },
+  const featureCards = [
+    { icon: '📞', label: 'Call\nProtection', route: 'LiveCall' },
+    { icon: '🔗', label: 'Link /\nEmail\nScanner', route: 'Help' },
+    { icon: '🕐', label: 'Call\nHistory', route: 'CallLog' },
+    { icon: '📚', label: 'Learning\nZone', route: 'Help' },
   ];
 
-  const featureCards = [
-    { icon: '🛡️', label: 'Call\nProtection', route: 'LiveCall' },
-    { icon: '🕐', label: 'Call History', route: 'CallLog' },
-    { icon: '👤', label: 'Emergency\nContacts', route: 'Contacts' },
-    { icon: '🎙️', label: 'Live\nTranscription', route: 'LiveCall' },
+  const tabs = [
+    { name: 'Home', icon: '🏠' },
+    { name: 'Call Log', icon: '📞' },
+    { name: 'Scans', icon: '📧' },
+    { name: 'Contacts', icon: '👤' },
+    { name: 'Settings', icon: '⚙️' },
   ];
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#f2f2f7" />
+      <StatusBar barStyle="dark-content" backgroundColor="#ffffff" />
 
-      {/* Scrollable Content */}
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
@@ -64,11 +64,14 @@ export default function HomeScreen() {
         {/* ── Header ── */}
         <View style={styles.header}>
           <View style={styles.headerLeft}>
-            <Text style={styles.shieldIcon}>🛡️</Text>
-            <Text style={styles.guardianText}>EcoShield</Text>
+            <View style={styles.logoCircle}>
+              <Text style={styles.logoIcon}>🛡️</Text>
+            </View>
+            <Text style={styles.appName}>SecureSphere</Text>
           </View>
-          <TouchableOpacity style={styles.emergencyBtn}>
-            <Text style={styles.emergencyText}>EMERGENCY</Text>
+          <TouchableOpacity style={styles.alertBtn}>
+            <Text style={styles.alertIcon}>🚨</Text>
+            <Text style={styles.alertText}>ALERT</Text>
           </TouchableOpacity>
         </View>
 
@@ -76,68 +79,131 @@ export default function HomeScreen() {
         <View style={styles.welcomeSection}>
           <Text style={styles.welcomeBack}>Welcome back,</Text>
           <View style={styles.helloRow}>
-            <Text style={styles.helloName}>Hello, Priya</Text>
-            <View style={styles.protectionBadge}>
-              <View style={styles.greenDot} />
-              <Text style={styles.protectionText}>Protection: ON</Text>
+            <Text style={styles.helloName}>Hello, Priya!</Text>
+            <View style={styles.offlineBadge}>
+              <Text style={styles.offlineIcon}>🔒</Text>
+              <Text style={styles.offlineText}>Thinking Offline</Text>
+              <Switch
+                value={offlineMode}
+                onValueChange={setOfflineMode}
+                trackColor={{ false: '#ccc', true: '#27ae60' }}
+                thumbColor="#fff"
+                style={styles.switch}
+              />
             </View>
           </View>
         </View>
 
-        {/* ── 2×2 Feature Grid ── */}
-        <View style={styles.grid}>
+        {/* ── Protection Banner ── */}
+        <View style={styles.protectionBanner}>
+          <Text style={styles.protectionBannerText}>
+            <Text style={styles.bold}>SecureSphere AI</Text>
+            {' '}is protecting you{'\n'}
+            Detecting scam calls & digital risks in{' '}
+            <Text style={styles.bold}>real time</Text>
+          </Text>
+        </View>
+
+        {/* ── Feature Cards (4 in a row) ── */}
+        <View style={styles.featureRow}>
           {featureCards.map((card, index) => (
             <TouchableOpacity
               key={index}
-              style={styles.card}
+              style={styles.featureCard}
               activeOpacity={0.7}
               onPress={() => card.route && navigation.navigate(card.route as any)}
             >
-              <Text style={styles.cardIcon}>{card.icon}</Text>
-              <Text style={styles.cardLabel}>{card.label}</Text>
+              <Text style={styles.featureIcon}>{card.icon}</Text>
+              <Text style={styles.featureLabel}>{card.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
 
-        {/* ── Safety Banner ── */}
+        {/* ── Status Banner ── */}
         <LinearGradient
-          colors={['#8B1A1A', '#c0392b', '#e74c3c']}
+          colors={['#1a3a8c', '#1565C0', '#1976D2']}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
-          style={styles.banner}
+          style={styles.statusBanner}
         >
-          {/* Decorative diagonal lines */}
-          <View style={styles.bannerDecor1} />
-          <View style={styles.bannerDecor2} />
-          <Text style={styles.bannerText}>
-            Your safety is our{'\n'}priority today.
-          </Text>
+          {/* Decorative blobs */}
+          <View style={styles.blob1} />
+          <View style={styles.blob2} />
+          <View style={styles.bannerContent}>
+            <View style={styles.bannerTextBlock}>
+              <Text style={styles.bannerTitle}>No threats detected!</Text>
+              <Text style={styles.bannerSubtitle}>
+                <Text style={styles.bannerBold}>Stay alert</Text>
+                {' '}and safe online.
+              </Text>
+            </View>
+            <View style={styles.shieldBadge}>
+              <LinearGradient
+                colors={['#00c853', '#1de9b6']}
+                style={styles.shieldGradient}
+              >
+                <Text style={styles.shieldCheck}>✓</Text>
+              </LinearGradient>
+            </View>
+          </View>
         </LinearGradient>
 
         {/* ── Report Scam Button ── */}
         <TouchableOpacity style={styles.reportBtn} activeOpacity={0.85}>
           <Text style={styles.reportIcon}>⚠️</Text>
-          <Text style={styles.reportText}>REPORT A SCAM NOW</Text>
+          <Text style={styles.reportText}>REPORT A SCAM</Text>
         </TouchableOpacity>
+
+        {/* ── Info Card ── */}
+        <View style={styles.infoCard}>
+          <View style={styles.infoIconWrap}>
+            <Text style={styles.infoIcon}>📘</Text>
+          </View>
+          <View style={styles.infoTextWrap}>
+            <Text style={styles.infoTitle}>
+              Welcome your <Text style={styles.bold}>scam</Text> Detect Always ✏️
+            </Text>
+            <Text style={styles.infoSub}>
+              Find <Text style={styles.bold}>scam alerts</Text> now.
+            </Text>
+          </View>
+          <Text style={styles.infoArrow}>›</Text>
+        </View>
       </ScrollView>
 
       {/* ── Bottom Navigation ── */}
       <View style={styles.bottomNav}>
-        {tabs.map((tab) => {
+        {tabs.map((tab, i) => {
           const isActive = activeTab === tab.name;
           return (
             <TouchableOpacity
               key={tab.name}
-              style={[styles.tabItem, isActive && styles.tabItemActive]}
+              style={styles.tabItem}
               onPress={() => handleTabPress(tab.name)}
               activeOpacity={0.7}
             >
-              <Text style={[styles.tabIcon, isActive && styles.tabIconActive]}>
-                {tab.icon}
-              </Text>
-              <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]}>
-                {tab.name}
-              </Text>
+              {isActive ? (
+                <LinearGradient
+                  colors={['#1a3a8c', '#1565C0']}
+                  style={styles.activeTabBg}
+                >
+                  <Text style={styles.tabIconActive}>{tab.icon}</Text>
+                  <Text style={styles.tabLabelActive}>{tab.name}</Text>
+                </LinearGradient>
+              ) : (
+                <View style={styles.inactiveTabBg}>
+                  <View style={styles.tabIconWrapper}>
+                    <Text style={styles.tabIcon}>{tab.icon}</Text>
+                    {/* Notification badge */}
+                    {tab.name === 'Settings' && (
+                      <View style={styles.badge}>
+                        <Text style={styles.badgeText}>1</Text>
+                      </View>
+                    )}
+                  </View>
+                  <Text style={styles.tabLabel}>{tab.name}</Text>
+                </View>
+              )}
             </TouchableOpacity>
           );
         })}
@@ -149,11 +215,9 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f2f2f7',
+    backgroundColor: '#f4f6fb',
   },
-  scrollView: {
-    flex: 1,
-  },
+  scrollView: { flex: 1 },
   scrollContent: {
     paddingHorizontal: 16,
     paddingTop: 52,
@@ -165,203 +229,321 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 24,
+    marginBottom: 20,
   },
   headerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 8,
   },
-  shieldIcon: {
-    fontSize: 22,
+  logoCircle: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: '#1a3a8c',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  guardianText: {
-    fontSize: 22,
+  logoIcon: { fontSize: 20 },
+  appName: {
+    fontSize: 20,
     fontWeight: '800',
-    color: '#1a1a5e',
+    color: '#1a3a8c',
     letterSpacing: 0.3,
   },
-  emergencyBtn: {
-    backgroundColor: '#c0392b',
-    paddingHorizontal: 18,
+  alertBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#e53935',
+    paddingHorizontal: 16,
     paddingVertical: 9,
-    borderRadius: 8,
+    borderRadius: 25,
+    gap: 6,
   },
-  emergencyText: {
-    color: '#ffffff',
+  alertIcon: { fontSize: 14 },
+  alertText: {
+    color: '#fff',
     fontWeight: '800',
     fontSize: 13,
-    letterSpacing: 0.8,
+    letterSpacing: 1,
   },
 
   // ── Welcome ──
-  welcomeSection: {
-    marginBottom: 24,
-  },
+  welcomeSection: { marginBottom: 14 },
   welcomeBack: {
     fontSize: 15,
-    color: '#555',
-    fontWeight: '400',
+    color: '#666',
     marginBottom: 4,
   },
   helloRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
+    gap: 10,
     flexWrap: 'wrap',
   },
   helloName: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: '800',
     color: '#1a1a5e',
   },
-  protectionBadge: {
+  offlineBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#e8f8ee',
+    backgroundColor: '#e8f5e9',
     borderRadius: 20,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    gap: 4,
+    borderWidth: 1,
+    borderColor: '#c8e6c9',
   },
-  greenDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#27ae60',
-  },
-  protectionText: {
-    color: '#27ae60',
+  offlineIcon: { fontSize: 12 },
+  offlineText: {
+    fontSize: 11,
+    color: '#2e7d32',
     fontWeight: '700',
-    fontSize: 13,
   },
+  switch: { transform: [{ scaleX: 0.75 }, { scaleY: 0.75 }] },
 
-  // ── Grid ──
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-    marginBottom: 20,
+  // ── Protection Banner ──
+  protectionBanner: {
+    backgroundColor: '#eef1f8',
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 18,
+    borderWidth: 1,
+    borderColor: '#dde3f0',
   },
-  card: {
-    width: CARD_SIZE,
-    height: CARD_SIZE * 0.88,
+  protectionBannerText: {
+    fontSize: 13.5,
+    color: '#333',
+    lineHeight: 20,
+  },
+  bold: { fontWeight: '800', color: '#1a1a5e' },
+
+  // ── Feature Cards ──
+  featureRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 18,
+  },
+  featureCard: {
+    flex: 1,
     backgroundColor: '#ffffff',
-    borderRadius: 18,
+    borderRadius: 14,
+    alignItems: 'center',
     justifyContent: 'center',
-    alignItems: 'flex-start',
-    paddingHorizontal: 18,
-    paddingVertical: 20,
-    shadowColor: '#000',
+    paddingVertical: 16,
+    paddingHorizontal: 4,
+    shadowColor: '#1a3a8c',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
+    shadowOpacity: 0.07,
+    shadowRadius: 6,
     elevation: 3,
   },
-  cardIcon: {
-    fontSize: 28,
-    marginBottom: 14,
-    color: '#1a1a5e',
+  featureIcon: {
+    fontSize: 24,
+    marginBottom: 8,
+    color: '#1a3a8c',
   },
-  cardLabel: {
-    fontSize: 15,
+  featureLabel: {
+    fontSize: 11,
     fontWeight: '700',
     color: '#1a1a5e',
-    lineHeight: 21,
+    textAlign: 'center',
+    lineHeight: 15,
   },
 
-  // ── Banner ──
-  banner: {
-    borderRadius: 20,
-    padding: 28,
-    marginBottom: 18,
+  // ── Status Banner ──
+  statusBanner: {
+    borderRadius: 18,
+    padding: 20,
+    marginBottom: 16,
     overflow: 'hidden',
-    minHeight: 130,
-    justifyContent: 'flex-end',
+    minHeight: 120,
   },
-  bannerDecor1: {
+  blob1: {
     position: 'absolute',
-    width: 180,
-    height: 180,
-    borderRadius: 90,
+    width: 200,
+    height: 200,
+    borderRadius: 100,
     backgroundColor: 'rgba(255,255,255,0.06)',
-    top: -60,
-    right: -40,
+    top: -80,
+    right: -60,
   },
-  bannerDecor2: {
+  blob2: {
     position: 'absolute',
-    width: 120,
-    height: 120,
-    borderRadius: 60,
+    width: 150,
+    height: 150,
+    borderRadius: 75,
     backgroundColor: 'rgba(255,255,255,0.04)',
-    top: 10,
-    right: 60,
+    bottom: -60,
+    left: 20,
   },
-  bannerText: {
+  bannerContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  bannerTextBlock: { flex: 1 },
+  bannerTitle: {
     fontSize: 20,
-    fontWeight: '700',
-    color: '#ffffff',
-    lineHeight: 28,
+    fontWeight: '800',
+    color: '#fff',
+    marginBottom: 6,
+  },
+  bannerSubtitle: {
+    fontSize: 14,
+    color: 'rgba(255,255,255,0.85)',
+  },
+  bannerBold: {
+    fontWeight: '800',
+    color: '#fff',
+  },
+  shieldBadge: {
+    marginLeft: 16,
+    shadowColor: '#00c853',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.5,
+    shadowRadius: 10,
+    elevation: 8,
+  },
+  shieldGradient: {
+    width: 64,
+    height: 64,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  shieldCheck: {
+    fontSize: 30,
+    color: '#fff',
+    fontWeight: '900',
   },
 
   // ── Report Button ──
   reportBtn: {
-    backgroundColor: '#c0392b',
+    backgroundColor: '#e53935',
     borderRadius: 50,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 18,
     gap: 10,
-    marginBottom: 8,
-    shadowColor: '#c0392b',
+    marginBottom: 14,
+    shadowColor: '#e53935',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
+    shadowOpacity: 0.4,
     shadowRadius: 10,
     elevation: 6,
   },
-  reportIcon: {
-    fontSize: 20,
-  },
+  reportIcon: { fontSize: 18 },
   reportText: {
-    color: '#ffffff',
-    fontWeight: '800',
+    color: '#fff',
+    fontWeight: '900',
     fontSize: 16,
-    letterSpacing: 1,
+    letterSpacing: 1.2,
+  },
+
+  // ── Info Card ──
+  infoCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderRadius: 14,
+    padding: 14,
+    gap: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
+    borderWidth: 1,
+    borderColor: '#eee',
+  },
+  infoIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    backgroundColor: '#eef1f8',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  infoIcon: { fontSize: 22 },
+  infoTextWrap: { flex: 1 },
+  infoTitle: {
+    fontSize: 13,
+    color: '#333',
+    marginBottom: 3,
+  },
+  infoSub: {
+    fontSize: 12,
+    color: '#666',
+  },
+  infoArrow: {
+    fontSize: 22,
+    color: '#1a3a8c',
+    fontWeight: '700',
   },
 
   // ── Bottom Nav ──
   bottomNav: {
     flexDirection: 'row',
-    backgroundColor: '#1a1a5e',
-    paddingVertical: 10,
+    backgroundColor: '#fff',
+    paddingTop: 8,
     paddingBottom: 20,
-    paddingHorizontal: 4,
+    paddingHorizontal: 10,
+    borderTopWidth: 1,
+    borderTopColor: '#eee',
+    gap: 4,
   },
   tabItem: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 6,
-    borderRadius: 10,
   },
-  tabItemActive: {
-    backgroundColor: 'rgba(255,255,255,0.12)',
+  activeTabBg: {
+    width: '100%',
+    alignItems: 'center',
+    paddingVertical: 8,
+    borderRadius: 14,
+    gap: 3,
   },
-  tabIcon: {
-    fontSize: 20,
-    marginBottom: 3,
-    opacity: 0.55,
+  inactiveTabBg: {
+    width: '100%',
+    alignItems: 'center',
+    paddingVertical: 8,
+    gap: 3,
   },
-  tabIconActive: {
-    opacity: 1,
+  tabIconWrapper: {
+    position: 'relative',
   },
+  tabIcon: { fontSize: 22, opacity: 0.6 },
+  tabIconActive: { fontSize: 22, color: '#fff' },
   tabLabel: {
     fontSize: 10,
-    color: 'rgba(255,255,255,0.55)',
+    color: '#999',
     fontWeight: '600',
   },
   tabLabelActive: {
-    color: '#ffffff',
+    fontSize: 10,
+    color: '#fff',
+    fontWeight: '700',
+  },
+  badge: {
+    position: 'absolute',
+    top: -4,
+    right: -8,
+    backgroundColor: '#e53935',
+    borderRadius: 10,
+    width: 16,
+    height: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: {
+    color: '#fff',
+    fontSize: 9,
+    fontWeight: '900',
   },
 });

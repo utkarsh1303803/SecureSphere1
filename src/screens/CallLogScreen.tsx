@@ -10,9 +10,9 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
+import { LinearGradient } from 'expo-linear-gradient';
 
 type NavigationProp = StackNavigationProp<RootStackParamList>;
-
 type CallStatus = 'SCAM' | 'SAFE' | 'SUSPICIOUS';
 type FilterType = 'All' | 'Scam' | 'Safe';
 
@@ -22,6 +22,7 @@ interface CallRecord {
   phone: string;
   time: string;
   status: CallStatus;
+  aiNote: string;
 }
 
 const ALL_CALLS: CallRecord[] = [
@@ -31,6 +32,7 @@ const ALL_CALLS: CallRecord[] = [
     phone: '+91 98765 43210',
     time: 'Aaj, 2:45 PM',
     status: 'SCAM',
+    aiNote: 'AI detected: OTP / personal info maanga',
   },
   {
     id: '2',
@@ -38,6 +40,7 @@ const ALL_CALLS: CallRecord[] = [
     phone: '+91 87654 32109',
     time: 'Aaj, 11:20 AM',
     status: 'SAFE',
+    aiNote: 'Trusted contact • Koi threat nahi',
   },
   {
     id: '3',
@@ -45,6 +48,7 @@ const ALL_CALLS: CallRecord[] = [
     phone: '+91 80000 44990',
     time: 'Kal, 4:15 PM',
     status: 'SUSPICIOUS',
+    aiNote: 'Financial / payment pressure detected',
   },
   {
     id: '4',
@@ -52,6 +56,7 @@ const ALL_CALLS: CallRecord[] = [
     phone: '+91 99123 45678',
     time: 'Kal, 9:05 AM',
     status: 'SAFE',
+    aiNote: 'Whitelisted contact',
   },
   {
     id: '5',
@@ -59,42 +64,80 @@ const ALL_CALLS: CallRecord[] = [
     phone: '+91 18001 23000',
     time: '24 Oct, 2:10 PM',
     status: 'SCAM',
+    aiNote: 'Government agency scam pattern',
   },
 ];
 
-function CallIcon({ status }: { status: CallStatus }) {
-  if (status === 'SAFE') {
-    return (
-      <View style={[styles.iconCircle, { backgroundColor: '#e8f8ee' }]}>
-        <Text style={{ fontSize: 20 }}>👤</Text>
-      </View>
-    );
-  }
-  if (status === 'SUSPICIOUS') {
-    return (
-      <View style={[styles.iconCircle, { backgroundColor: '#fff0e0' }]}>
-        <Text style={{ fontSize: 20 }}>❗</Text>
-      </View>
-    );
-  }
-  // SCAM
-  return (
-    <View style={[styles.iconCircle, { backgroundColor: '#fdecea' }]}>
-      <Text style={{ fontSize: 20 }}>⚠️</Text>
-    </View>
-  );
-}
+const STATUS_CONFIG = {
+  SCAM: {
+    badge: { bg: '#e53935', text: '#fff' },
+    icon: '⚠️',
+    iconBg: '#fdecea',
+    borderColor: '#ffcdd2',
+    noteBg: '#fff5f5',
+    noteIcon: '💡',
+    noteColor: '#e53935',
+  },
+  SAFE: {
+    badge: { bg: '#2e7d32', text: '#fff' },
+    icon: '👤',
+    iconBg: '#e8f5e9',
+    borderColor: '#c8e6c9',
+    noteBg: '#f1f8f2',
+    noteIcon: '🛡️',
+    noteColor: '#2e7d32',
+  },
+  SUSPICIOUS: {
+    badge: { bg: '#f59e0b', text: '#fff' },
+    icon: '🔍',
+    iconBg: '#fff8e1',
+    borderColor: '#ffe082',
+    noteBg: '#fffbeb',
+    noteIcon: '💡',
+    noteColor: '#d97706',
+  },
+};
 
-function StatusBadge({ status }: { status: CallStatus }) {
-  const config = {
-    SCAM: { bg: '#fdecea', text: '#c0392b', label: 'SCAM' },
-    SAFE: { bg: '#27ae60', text: '#ffffff', label: 'SAFE' },
-    SUSPICIOUS: { bg: '#f39c12', text: '#ffffff', label: 'SUSPICIOUS' },
-  };
-  const c = config[status];
+function CallCard({ call }: { call: CallRecord }) {
+  const cfg = STATUS_CONFIG[call.status];
   return (
-    <View style={[styles.badge, { backgroundColor: c.bg }]}>
-      <Text style={[styles.badgeText, { color: c.text }]}>{c.label}</Text>
+    <View style={[styles.card, { borderLeftColor: cfg.borderColor }]}>
+      {/* Top row */}
+      <View style={styles.cardTop}>
+        <View style={[styles.avatarCircle, { backgroundColor: cfg.iconBg }]}>
+          <Text style={styles.avatarIcon}>{cfg.icon}</Text>
+        </View>
+        <View style={styles.cardInfo}>
+          <Text style={styles.callerName}>{call.name}</Text>
+          <Text style={styles.callerPhone}>{call.phone}</Text>
+          <View style={styles.timeRow}>
+            <Text style={styles.clockIcon}>🕐</Text>
+            <Text style={styles.callTime}>{call.time}</Text>
+          </View>
+        </View>
+        <View style={styles.cardRight}>
+          <View style={[styles.statusBadge, { backgroundColor: cfg.badge.bg }]}>
+            <Text style={[styles.statusText, { color: cfg.badge.text }]}>
+              {call.status}
+            </Text>
+          </View>
+          <Text style={styles.chevron}>›</Text>
+        </View>
+      </View>
+
+      {/* AI note strip */}
+      <TouchableOpacity
+        style={[styles.aiNote, { backgroundColor: cfg.noteBg }]}
+        activeOpacity={0.7}
+      >
+        <Text style={[styles.aiNoteIcon, { color: cfg.noteColor }]}>
+          {cfg.noteIcon}
+        </Text>
+        <Text style={[styles.aiNoteText, { color: cfg.noteColor }]}>
+          {call.aiNote}
+        </Text>
+        <Text style={[styles.aiNoteChevron, { color: cfg.noteColor }]}>›</Text>
+      </TouchableOpacity>
     </View>
   );
 }
@@ -102,14 +145,6 @@ function StatusBadge({ status }: { status: CallStatus }) {
 export default function CallLogScreen() {
   const [activeFilter, setActiveFilter] = useState<FilterType>('All');
   const navigation = useNavigation<NavigationProp>();
-
-  const handleTabPress = (route: string) => {
-    if (route !== 'CallLog') {
-      navigation.navigate(route as any);
-    }
-  };
-
-  const filters: FilterType[] = ['All', 'Scam', 'Safe'];
 
   const filtered = ALL_CALLS.filter((c) => {
     if (activeFilter === 'All') return true;
@@ -121,14 +156,14 @@ export default function CallLogScreen() {
   const tabs = [
     { name: 'Home', icon: '🏠', route: 'Home' },
     { name: 'Call Log', icon: '🕐', route: 'CallLog' },
+    { name: 'Scans', icon: '📧', route: 'Contacts' },
     { name: 'Contacts', icon: '👤', route: 'Contacts' },
     { name: 'Settings', icon: '⚙️', route: 'Settings' },
-    { name: 'Help', icon: '❓', route: 'Help' },
   ];
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#f2f2f7" />
+      <StatusBar barStyle="dark-content" backgroundColor="#f4f6fb" />
 
       <ScrollView
         style={styles.scrollView}
@@ -138,48 +173,67 @@ export default function CallLogScreen() {
         {/* ── Header ── */}
         <View style={styles.header}>
           <View style={styles.headerLeft}>
-            <Text style={styles.shieldIcon}>🛡️</Text>
-            <Text style={styles.guardianText}>EcoShield</Text>
+            <View style={styles.logoCircle}>
+              <Text style={styles.logoIcon}>🛡️</Text>
+            </View>
+            <Text style={styles.appName}>SecureSphere</Text>
           </View>
-          <TouchableOpacity style={styles.emergencyBtn}>
-            <Text style={styles.emergencyText}>EMERGENCY</Text>
+          <TouchableOpacity style={styles.alertBtn}>
+            <Text style={styles.alertBell}>🔔</Text>
+            <Text style={styles.alertText}>ALERT</Text>
           </TouchableOpacity>
         </View>
 
-        {/* ── Page Title ── */}
-        <View style={styles.titleSection}>
-          <Text style={styles.pageTitle}>Call Log</Text>
-          <Text style={styles.pageSubtitle}>Review recent activity and threats.</Text>
+        {/* ── Title ── */}
+        <View style={styles.titleRow}>
+          <View style={styles.titleTextBlock}>
+            <Text style={styles.pageTitle}>
+              Call <Text style={styles.titleAccent}>Threat</Text> Log
+            </Text>
+            <Text style={styles.pageSubtitle}>
+              Review recent calls & AI risk analysis
+            </Text>
+          </View>
+          <TouchableOpacity style={styles.filterIconBtn}>
+            <Text style={styles.filterIconText}>⚙️</Text>
+          </TouchableOpacity>
         </View>
 
         {/* ── Filter Tabs ── */}
         <View style={styles.filterRow}>
-          {filters.map((f) => (
-            <TouchableOpacity
-              key={f}
-              style={[styles.filterBtn, activeFilter === f && styles.filterBtnActive]}
-              onPress={() => setActiveFilter(f)}
-              activeOpacity={0.8}
-            >
-              <Text style={[styles.filterText, activeFilter === f && styles.filterTextActive]}>
-                {f}
-              </Text>
-            </TouchableOpacity>
-          ))}
+          {(['All', 'Scam', 'Safe'] as FilterType[]).map((f) => {
+            const isActive = activeFilter === f;
+            const icon = f === 'All' ? '⊞' : f === 'Scam' ? '⚠️' : '🛡️';
+            return (
+              <TouchableOpacity
+                key={f}
+                onPress={() => setActiveFilter(f)}
+                activeOpacity={0.8}
+                style={styles.filterBtnWrapper}
+              >
+                {isActive ? (
+                  <LinearGradient
+                    colors={['#1a3a8c', '#1565C0']}
+                    style={styles.filterBtnActive}
+                  >
+                    <Text style={styles.filterIconActive}>{icon}</Text>
+                    <Text style={styles.filterLabelActive}>{f}</Text>
+                  </LinearGradient>
+                ) : (
+                  <View style={styles.filterBtnInactive}>
+                    <Text style={styles.filterIconInactive}>{icon}</Text>
+                    <Text style={styles.filterLabelInactive}>{f}</Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
         {/* ── Call List ── */}
         <View style={styles.callList}>
           {filtered.map((call) => (
-            <TouchableOpacity key={call.id} style={styles.callCard} activeOpacity={0.7}>
-              <CallIcon status={call.status} />
-              <View style={styles.callInfo}>
-                <Text style={styles.callName}>{call.name}</Text>
-                <Text style={styles.callPhone}>{call.phone}</Text>
-                <Text style={styles.callTime}>{call.time}</Text>
-              </View>
-              <StatusBadge status={call.status} />
-            </TouchableOpacity>
+            <CallCard key={call.id} call={call} />
           ))}
         </View>
       </ScrollView>
@@ -191,16 +245,24 @@ export default function CallLogScreen() {
           return (
             <TouchableOpacity
               key={tab.name}
-              style={[styles.tabItem, isActive && styles.tabItemActive]}
-              onPress={() => handleTabPress(tab.route)}
+              style={styles.tabItem}
+              onPress={() => tab.route !== 'CallLog' && navigation.navigate(tab.route as any)}
               activeOpacity={0.7}
             >
-              <Text style={[styles.tabIcon, isActive && styles.tabIconActive]}>
-                {tab.icon}
-              </Text>
-              <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]}>
-                {tab.name}
-              </Text>
+              {isActive ? (
+                <LinearGradient
+                  colors={['#1a3a8c', '#1565C0']}
+                  style={styles.activeTabBg}
+                >
+                  <Text style={styles.tabIconActive}>{tab.icon}</Text>
+                  <Text style={styles.tabLabelActive}>{tab.name}</Text>
+                </LinearGradient>
+              ) : (
+                <View style={styles.inactiveTabBg}>
+                  <Text style={styles.tabIcon}>{tab.icon}</Text>
+                  <Text style={styles.tabLabel}>{tab.name}</Text>
+                </View>
+              )}
             </TouchableOpacity>
           );
         })}
@@ -210,17 +272,12 @@ export default function CallLogScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f2f2f7',
-  },
-  scrollView: {
-    flex: 1,
-  },
+  container: { flex: 1, backgroundColor: '#f4f6fb' },
+  scrollView: { flex: 1 },
   scrollContent: {
     paddingHorizontal: 16,
     paddingTop: 52,
-    paddingBottom: 20,
+    paddingBottom: 24,
   },
 
   // ── Header ──
@@ -230,161 +287,220 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 20,
   },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  shieldIcon: {
-    fontSize: 22,
-  },
-  guardianText: {
-    fontSize: 22,
-    fontWeight: '800',
-    color: '#1a1a5e',
-    letterSpacing: 0.3,
-  },
-  emergencyBtn: {
-    backgroundColor: '#c0392b',
-    paddingHorizontal: 18,
-    paddingVertical: 9,
-    borderRadius: 8,
-  },
-  emergencyText: {
-    color: '#ffffff',
-    fontWeight: '800',
-    fontSize: 13,
-    letterSpacing: 0.8,
-  },
-
-  // ── Title ──
-  titleSection: {
-    marginBottom: 20,
-  },
-  pageTitle: {
-    fontSize: 30,
-    fontWeight: '800',
-    color: '#1a1a5e',
-    marginBottom: 4,
-  },
-  pageSubtitle: {
-    fontSize: 14,
-    color: '#777',
-    fontWeight: '400',
-  },
-
-  // ── Filters ──
-  filterRow: {
-    flexDirection: 'row',
-    backgroundColor: '#e8e8ed',
+  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  logoCircle: {
+    width: 38,
+    height: 38,
     borderRadius: 10,
-    padding: 4,
-    marginBottom: 20,
-  },
-  filterBtn: {
-    flex: 1,
-    paddingVertical: 9,
-    alignItems: 'center',
-    borderRadius: 8,
-  },
-  filterBtnActive: {
-    backgroundColor: '#1a1a5e',
-  },
-  filterText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#555',
-  },
-  filterTextActive: {
-    color: '#ffffff',
-  },
-
-  // ── Call Cards ──
-  callList: {
-    gap: 12,
-  },
-  callCard: {
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
-    padding: 16,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  iconCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    backgroundColor: '#1a3a8c',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  callInfo: {
-    flex: 1,
+  logoIcon: { fontSize: 20 },
+  appName: {
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#1a3a8c',
+    letterSpacing: 0.3,
   },
-  callName: {
-    fontSize: 15,
+  alertBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#e53935',
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 25,
+    gap: 6,
+  },
+  alertBell: { fontSize: 14 },
+  alertText: {
+    color: '#fff',
+    fontWeight: '800',
+    fontSize: 13,
+    letterSpacing: 1,
+  },
+
+  // ── Title ──
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    marginBottom: 18,
+  },
+  titleTextBlock: { flex: 1 },
+  pageTitle: {
+    fontSize: 28,
+    fontWeight: '900',
+    color: '#1a1a5e',
+    marginBottom: 4,
+  },
+  titleAccent: { color: '#1565C0' },
+  pageSubtitle: {
+    fontSize: 13,
+    color: '#888',
+    fontWeight: '400',
+  },
+  filterIconBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: '#fff',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.07,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  filterIconText: { fontSize: 18 },
+
+  // ── Filter Tabs ──
+  filterRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 20,
+  },
+  filterBtnWrapper: { flex: 1 },
+  filterBtnActive: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    borderRadius: 25,
+    gap: 5,
+  },
+  filterBtnInactive: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    borderRadius: 25,
+    backgroundColor: '#fff',
+    gap: 5,
+    borderWidth: 1,
+    borderColor: '#e0e0e0',
+  },
+  filterIconActive: { fontSize: 13, color: '#fff' },
+  filterIconInactive: { fontSize: 13 },
+  filterLabelActive: {
+    fontSize: 13,
     fontWeight: '700',
+    color: '#fff',
+  },
+  filterLabelInactive: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#555',
+  },
+
+  // ── Call Cards ──
+  callList: { gap: 14 },
+  card: {
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    overflow: 'hidden',
+    borderLeftWidth: 4,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 3,
+  },
+  cardTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 14,
+    gap: 12,
+  },
+  avatarCircle: {
+    width: 50,
+    height: 50,
+    borderRadius: 25,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarIcon: { fontSize: 24 },
+  cardInfo: { flex: 1 },
+  callerName: {
+    fontSize: 15,
+    fontWeight: '800',
     color: '#1a1a5e',
     marginBottom: 2,
   },
-  callPhone: {
+  callerPhone: {
     fontSize: 13,
-    color: '#444',
-    marginBottom: 2,
+    color: '#555',
+    marginBottom: 4,
   },
-  callTime: {
-    fontSize: 12,
-    color: '#999',
+  timeRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  clockIcon: { fontSize: 11 },
+  callTime: { fontSize: 12, color: '#999' },
+  cardRight: {
+    alignItems: 'flex-end',
+    gap: 8,
   },
-  badge: {
+  statusBadge: {
     paddingHorizontal: 10,
     paddingVertical: 5,
     borderRadius: 20,
-    alignSelf: 'center',
   },
-  badgeText: {
+  statusText: {
     fontSize: 11,
-    fontWeight: '800',
+    fontWeight: '900',
     letterSpacing: 0.5,
   },
+  chevron: {
+    fontSize: 22,
+    color: '#1565C0',
+    fontWeight: '700',
+  },
+
+  // ── AI Note ──
+  aiNote: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    gap: 8,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(0,0,0,0.04)',
+  },
+  aiNoteIcon: { fontSize: 14 },
+  aiNoteText: {
+    flex: 1,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  aiNoteChevron: { fontSize: 18, fontWeight: '700' },
 
   // ── Bottom Nav ──
   bottomNav: {
     flexDirection: 'row',
-    backgroundColor: '#1a1a5e',
-    paddingVertical: 10,
+    backgroundColor: '#fff',
+    paddingTop: 8,
     paddingBottom: 20,
-    paddingHorizontal: 4,
+    paddingHorizontal: 6,
+    borderTopWidth: 1,
+    borderTopColor: '#eee',
+    gap: 2,
   },
-  tabItem: {
-    flex: 1,
+  tabItem: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  activeTabBg: {
+    width: '100%',
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 6,
-    borderRadius: 10,
+    paddingVertical: 8,
+    borderRadius: 14,
+    gap: 2,
   },
-  tabItemActive: {
-    backgroundColor: 'rgba(255,255,255,0.18)',
+  inactiveTabBg: {
+    width: '100%',
+    alignItems: 'center',
+    paddingVertical: 8,
+    gap: 2,
   },
-  tabIcon: {
-    fontSize: 20,
-    marginBottom: 3,
-    opacity: 0.55,
-  },
-  tabIconActive: {
-    opacity: 1,
-  },
-  tabLabel: {
-    fontSize: 10,
-    color: 'rgba(255,255,255,0.55)',
-    fontWeight: '600',
-  },
-  tabLabelActive: {
-    color: '#ffffff',
-  },
+  tabIcon: { fontSize: 20, opacity: 0.55 },
+  tabIconActive: { fontSize: 20, color: '#fff' },
+  tabLabel: { fontSize: 10, color: '#999', fontWeight: '600' },
+  tabLabelActive: { fontSize: 10, color: '#fff', fontWeight: '700' },
 });

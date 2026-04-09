@@ -1,50 +1,254 @@
 import React from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  StatusBar,
+  Dimensions,
+} from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
+
+const { width } = Dimensions.get('window');
 
 export default function OverlayScreen() {
   const navigation = useNavigation();
 
   return (
-    <LinearGradient
-      colors={['#8B0000', '#FF3B30']}
-      className="flex-1 justify-center items-center px-6"
-    >
-      <Text className="text-white text-5xl font-black text-center mb-8 shadow-xl shadow-black">
-        🚨 धोखाधड़ी कॉल!
-      </Text>
-
-      <View className="bg-white/20 px-6 py-3 rounded-xl mb-8 border border-white/30">
-        <Text className="text-white text-xl font-bold">जोखिम: अति उच्च (95%)</Text>
-      </View>
-
-      <View className="items-center mb-10 w-full bg-black/20 p-6 rounded-2xl border border-white/10">
-        <Text className="text-white/80 text-lg mb-2">Target Number</Text>
-        <Text className="text-white text-3xl font-extrabold tracking-widest mb-4">📞 +91-9876543210</Text>
-        <Text className="text-white text-center text-lg font-medium leading-relaxed">
-          Gemini ML Analyzer: "Suspicious pattern detected requesting banking details immediately."
-        </Text>
-      </View>
-
-      <TouchableOpacity
-        onPress={() => navigation.goBack()}
-        className="w-full bg-white py-5 rounded-full items-center mb-6 shadow-2xl shadow-black"
+    <View style={styles.container}>
+      <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
+      
+      <LinearGradient
+        colors={['#8B1A1A', '#c53935', '#e53935']}
+        style={styles.gradient}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
       >
-        <Text className="text-scamRedDark text-2xl font-black">📵 काट दो! (Cut it!)</Text>
-      </TouchableOpacity>
+        {/* Large Background Icon */}
+        <View style={styles.bgIconContainer}>
+          <Text style={styles.bgIcon}>🚨</Text>
+        </View>
 
-      <TouchableOpacity
-        className="w-full border-2 border-white py-4 rounded-full items-center mb-10 bg-black/20"
-      >
-        <Text className="text-white text-xl font-bold">🔊 स्पीकर ऑन (Speaker On)</Text>
-      </TouchableOpacity>
+        <View style={styles.content}>
+          {/* Alert Header */}
+          <View style={styles.alertHeader}>
+            <View style={styles.alertIconCircle}>
+              <Text style={styles.alertIconText}>⚠️</Text>
+            </View>
+            <Text style={styles.alertTitle}>धोखाधड़ी कॉल! (Scam Alert)</Text>
+          </View>
 
-      <TouchableOpacity onPress={() => navigation.goBack()}>
-        <Text className="text-white/80 text-lg font-bold underline">
-          अनदेखा करें (Ignore)
-        </Text>
-      </TouchableOpacity>
-    </LinearGradient>
+          {/* Risk Badge */}
+          <View style={styles.riskBadge}>
+            <Text style={styles.riskText}>Risk Level: HIGH (98%)</Text>
+          </View>
+
+          {/* Analyze Box */}
+          <View style={styles.analyzeBox}>
+            <Text style={styles.numberLabel}>TARGET NUMBER</Text>
+            <Text style={styles.phoneNumber}>+91-98765-43210</Text>
+            
+            <View style={styles.mlBox}>
+              <View style={styles.mlTag}>
+                <Text style={styles.mlTagText}>SECURESPHERE AI ANALYSIS</Text>
+              </View>
+              <Text style={styles.mlText}>
+                "Suspicious pattern detected: Caller is asking for OTP/Banking details. Pattern matches known financial scam tactics."
+              </Text>
+            </View>
+          </View>
+
+          {/* Action Buttons */}
+          <View style={styles.actionSection}>
+            <TouchableOpacity 
+              style={styles.hangUpBtn} 
+              activeOpacity={0.9}
+              onPress={() => navigation.goBack()}
+            >
+              <Text style={styles.hangUpIcon}>📵</Text>
+              <Text style={styles.hangUpText}>काट दो! (END CALL)</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity style={styles.speakerBtn} activeOpacity={0.8}>
+              <Text style={styles.speakerIcon}>🔊</Text>
+              <Text style={styles.speakerText}>SPEAKER ON</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              onPress={() => navigation.goBack()}
+              style={styles.ignoreContainer}
+            >
+              <Text style={styles.ignoreText}>अनदेखा करें (Ignore)</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </LinearGradient>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  gradient: { flex: 1 },
+  
+  bgIconContainer: {
+    position: 'absolute',
+    top: '10%',
+    right: -20,
+    opacity: 0.1,
+  },
+  bgIcon: { fontSize: 200 },
+
+  content: {
+    flex: 1,
+    paddingHorizontal: 24,
+    paddingTop: '30%',
+    alignItems: 'center',
+  },
+
+  alertHeader: {
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  alertIconCircle: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.4)',
+  },
+  alertIconText: { fontSize: 40 },
+  alertTitle: {
+    fontSize: 28,
+    fontWeight: '900',
+    color: '#fff',
+    textAlign: 'center',
+    letterSpacing: 0.5,
+  },
+
+  riskBadge: {
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 12,
+    marginBottom: 32,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
+  riskText: {
+    color: '#fff',
+    fontWeight: '800',
+    fontSize: 16,
+  },
+
+  analyzeBox: {
+    width: '100%',
+    backgroundColor: 'rgba(255,255,255,0.15)',
+    borderRadius: 24,
+    padding: 24,
+    marginBottom: 40,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+  numberLabel: {
+    fontSize: 11,
+    color: 'rgba(255,255,255,0.7)',
+    fontWeight: '800',
+    letterSpacing: 1.5,
+    marginBottom: 6,
+    textAlign: 'center',
+  },
+  phoneNumber: {
+    fontSize: 26,
+    fontWeight: '900',
+    color: '#fff',
+    textAlign: 'center',
+    marginBottom: 20,
+    letterSpacing: 1,
+  },
+  mlBox: {
+    backgroundColor: 'rgba(0,0,0,0.2)',
+    padding: 16,
+    borderRadius: 16,
+  },
+  mlTag: {
+    alignSelf: 'flex-start',
+    backgroundColor: '#fff',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 6,
+    marginBottom: 8,
+  },
+  mlTagText: {
+    color: '#e53935',
+    fontSize: 10,
+    fontWeight: '900',
+  },
+  mlText: {
+    color: '#fff',
+    fontSize: 14,
+    lineHeight: 22,
+    fontWeight: '600',
+  },
+
+  actionSection: {
+    width: '100%',
+    gap: 16,
+  },
+  hangUpBtn: {
+    width: '100%',
+    backgroundColor: '#fff',
+    paddingVertical: 18,
+    borderRadius: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 15,
+    elevation: 8,
+  },
+  hangUpIcon: { fontSize: 24 },
+  hangUpText: {
+    color: '#e53935',
+    fontSize: 20,
+    fontWeight: '900',
+  },
+
+  speakerBtn: {
+    width: '100%',
+    backgroundColor: 'rgba(0,0,0,0.25)',
+    paddingVertical: 18,
+    borderRadius: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.3)',
+  },
+  speakerIcon: { fontSize: 22 },
+  speakerText: {
+    color: '#fff',
+    fontSize: 17,
+    fontWeight: '800',
+  },
+
+  ignoreContainer: {
+    alignItems: 'center',
+    paddingTop: 10,
+  },
+  ignoreText: {
+    color: 'rgba(255,255,255,0.7)',
+    fontSize: 15,
+    fontWeight: '700',
+    textDecorationLine: 'underline',
+  },
+});

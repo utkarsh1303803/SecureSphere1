@@ -7,10 +7,12 @@ import {
   StatusBar,
   ScrollView,
   Animated,
+  Dimensions,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { RootStackParamList } from '../navigation/AppNavigator';
+import { LinearGradient } from 'expo-linear-gradient';
 
 type NavigationProp = StackNavigationProp<RootStackParamList>;
 
@@ -47,27 +49,26 @@ export default function LiveCallScreen() {
   const [riskScore] = useState(64);
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
-  // Pulsing green dot animation
   useEffect(() => {
     Animated.loop(
       Animated.sequence([
-        Animated.timing(pulseAnim, { toValue: 1.4, duration: 700, useNativeDriver: true }),
-        Animated.timing(pulseAnim, { toValue: 1, duration: 700, useNativeDriver: true }),
+        Animated.timing(pulseAnim, { toValue: 1.3, duration: 800, useNativeDriver: true }),
+        Animated.timing(pulseAnim, { toValue: 1, duration: 800, useNativeDriver: true }),
       ])
     ).start();
   }, []);
 
   const getRiskLabel = (score: number) => {
-    if (score < 33) return { label: 'LOW', color: '#27ae60' };
-    if (score < 66) return { label: 'MEDIUM', color: '#e67e22' };
-    return { label: 'HIGH', color: '#c0392b' };
+    if (score < 33) return { label: 'LOW', color: '#2e7d32', bg: '#e8f5e9' };
+    if (score < 66) return { label: 'MEDIUM', color: '#f57f17', bg: '#fff3e0' };
+    return { label: 'HIGH', color: '#e53935', bg: '#ffebee' };
   };
 
   const risk = getRiskLabel(riskScore);
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#f2f2f7" />
+      <StatusBar barStyle="dark-content" backgroundColor="#f4f6fb" />
 
       <ScrollView
         style={styles.scrollView}
@@ -76,97 +77,99 @@ export default function LiveCallScreen() {
       >
         {/* ── Header ── */}
         <View style={styles.header}>
-          <View style={styles.headerLeft}>
-            <Text style={styles.shieldIcon}>🛡️</Text>
-            <Text style={styles.guardianText}>EcoShield</Text>
-          </View>
-          <TouchableOpacity style={styles.emergencyBtn}>
-            <Text style={styles.emergencyText}>EMERGENCY</Text>
+          <TouchableOpacity style={styles.backBtn} onPress={() => navigation.goBack()}>
+            <Text style={styles.backIcon}>‹</Text>
+            <Text style={styles.backText}>Back</Text>
           </TouchableOpacity>
+          <View style={styles.headerTitle}>
+            <Text style={styles.logoIconHeader}>🛡️</Text>
+            <Text style={styles.appNameHeader}>SecureSphere Live</Text>
+          </View>
+          <View style={{ width: 60 }} />
         </View>
 
         {/* ── Page Title ── */}
-        <Text style={styles.pageTitle}>Live Call Analysis</Text>
-        <View style={styles.scanningRow}>
-          <Animated.View style={[styles.greenDot, { transform: [{ scale: pulseAnim }] }]} />
-          <Text style={styles.scanningText}>Scanning for security threats...</Text>
+        <View style={styles.titleSection}>
+          <View style={styles.liveIndicator}>
+            <Animated.View style={[styles.pulseDot, { transform: [{ scale: pulseAnim }] }]} />
+            <Text style={styles.liveText}>LIVE MONITORING</Text>
+          </View>
+          <Text style={styles.pageTitle}>Call Analysis</Text>
+          <Text style={styles.pageSubtitle}>Scanning voice for scam patterns...</Text>
         </View>
 
         {/* ── Risk Level Card ── */}
-        <View style={styles.card}>
+        <View style={styles.riskCard}>
           <View style={styles.riskHeader}>
-            <View style={styles.riskLeft}>
-              <Text style={styles.riskTitle}>
-                Risk Level:{' '}
-                <Text style={[styles.riskLevel, { color: risk.color }]}>{risk.label}</Text>
-              </Text>
-              <Text style={styles.riskSubtitle}>Suspicious patterns detected</Text>
+            <View>
+              <Text style={styles.riskTitle}>Current Risk Status</Text>
+              <View style={[styles.riskPill, { backgroundColor: risk.bg }]}>
+                <Text style={[styles.riskLabel, { color: risk.color }]}>{risk.label} RISK</Text>
+              </View>
             </View>
-            <Text style={styles.riskScore}>{riskScore}%</Text>
+            <Text style={styles.riskPercentage}>{riskScore}<Text style={styles.percentSign}>%</Text></Text>
           </View>
 
-          {/* Gradient Progress Bar */}
-          <View style={styles.progressBarBg}>
-            <View style={styles.progressBarFill}>
-              {/* Simulate gradient with segments */}
-              <View style={[styles.segment, { backgroundColor: '#27ae60', flex: 2 }]} />
-              <View style={[styles.segment, { backgroundColor: '#f1c40f', flex: 1 }]} />
-              <View style={[styles.segment, { backgroundColor: '#e67e22', flex: 1 }]} />
-              <View style={[styles.segment, { backgroundColor: '#c0392b', flex: 2 }]} />
+          {/* Progress Bar */}
+          <View style={styles.progressContainer}>
+            <View style={styles.progressBarBase}>
+              <LinearGradient
+                colors={['#2e7d32', '#f59e0b', '#e53935']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.progressGradient}
+              />
+              <View style={[styles.indicator, { left: `${riskScore}%` }]} />
             </View>
-            {/* Indicator */}
-            <View style={[styles.progressIndicator, { left: `${riskScore}%` as any }]} />
-          </View>
-          <View style={styles.progressLabels}>
-            <Text style={styles.progressLabel}>SAFE</Text>
-            <Text style={styles.progressLabel}>SCAM</Text>
+            <View style={styles.progressLabels}>
+              <Text style={styles.progressText}>SAFE</Text>
+              <Text style={styles.progressText}>SCAM</Text>
+            </View>
           </View>
         </View>
 
-        {/* ── Transcription Card ── */}
-        <View style={styles.card}>
-          {/* Card Header */}
-          <View style={styles.transcriptionHeader}>
-            <Text style={styles.transcriptionTitle}>👥 Transcription</Text>
-            <View style={styles.realtimeBadge}>
-              <Text style={styles.realtimeText}>REAL-TIME</Text>
-            </View>
+        {/* ── Transcription ── */}
+        <View style={styles.transcriptCard}>
+          <View style={styles.transcriptHeader}>
+            <Text style={styles.transcriptTitle}>Transcription</Text>
+            <LinearGradient colors={['#1a3a8c', '#1565C0']} style={styles.pillBadge}>
+              <Text style={styles.pillText}>SECURE AI</Text>
+            </LinearGradient>
           </View>
 
-          {/* Messages */}
           <View style={styles.messageList}>
             {MESSAGES.map((msg) => (
               <View key={msg.id} style={styles.messageRow}>
-                {/* Avatar */}
-                <View
-                  style={[
-                    styles.msgAvatar,
-                    msg.speaker === 'user'
-                      ? styles.msgAvatarUser
-                      : styles.msgAvatarCaller,
-                  ]}
-                >
-                  <Text style={styles.msgAvatarIcon}>
-                    {msg.speaker === 'user' ? '👤' : '👤'}
-                  </Text>
+                <View style={[styles.avatar, msg.speaker === 'user' ? styles.avatarUser : styles.avatarCaller]}>
+                  <Text style={styles.avatarIcon}>{msg.speaker === 'user' ? '👤' : '📞'}</Text>
                 </View>
-
-                {/* Bubble */}
-                <View style={styles.msgContent}>
-                  <Text style={styles.msgText}>{msg.text}</Text>
-                  <Text style={styles.msgTime}>{msg.time}</Text>
+                <View style={styles.messageContent}>
+                  <Text style={styles.messageText}>{msg.text}</Text>
+                  <Text style={styles.messageTime}>{msg.time}</Text>
                 </View>
               </View>
             ))}
           </View>
         </View>
+
+        {/* ── Safety Note ── */}
+        <View style={styles.safetyCard}>
+          <Text style={styles.safetyIcon}>🛡️</Text>
+          <Text style={styles.safetyText}>
+            SecureSphere is currently checking for bank account queries and OTP requests.
+          </Text>
+        </View>
       </ScrollView>
 
-      {/* ── Flag This Call Button ── */}
-      <View style={styles.bottomBar}>
-        <TouchableOpacity style={styles.flagBtn} activeOpacity={0.85}>
-          <Text style={styles.flagIcon}>🚫</Text>
-          <Text style={styles.flagText}>Flag This Call</Text>
+      {/* ── Actions ── */}
+      <View style={styles.bottomActions}>
+        <TouchableOpacity style={styles.endBtn} activeOpacity={0.85}>
+          <Text style={styles.endIcon}>📞</Text>
+          <Text style={styles.endText}>END CALL</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.reportBtn} activeOpacity={0.85}>
+          <Text style={styles.reportIcon}>🚨</Text>
+          <Text style={styles.reportText}>REPORT SCAM</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -174,7 +177,7 @@ export default function LiveCallScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f2f2f7' },
+  container: { flex: 1, backgroundColor: '#f4f6fb' },
   scrollView: { flex: 1 },
   scrollContent: { paddingHorizontal: 16, paddingTop: 52, paddingBottom: 24 },
 
@@ -183,145 +186,148 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 20,
+    marginBottom: 24,
   },
-  headerLeft: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  shieldIcon: { fontSize: 22 },
-  guardianText: { fontSize: 22, fontWeight: '800', color: '#1a1a5e' },
-  emergencyBtn: {
-    backgroundColor: '#c0392b',
-    paddingHorizontal: 18,
-    paddingVertical: 9,
-    borderRadius: 8,
-  },
-  emergencyText: { color: '#fff', fontWeight: '800', fontSize: 13, letterSpacing: 0.8 },
+  backBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  backIcon: { fontSize: 32, color: '#1a3a8c', fontWeight: '300' },
+  backText: { fontSize: 16, color: '#1a3a8c', fontWeight: '600' },
+  headerTitle: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  logoIconHeader: { fontSize: 20 },
+  appNameHeader: { fontSize: 16, fontWeight: '800', color: '#1a3a8c' },
 
   // ── Title ──
-  pageTitle: { fontSize: 30, fontWeight: '800', color: '#1a1a5e', marginBottom: 8 },
-  scanningRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 24 },
-  greenDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#27ae60',
+  titleSection: { marginBottom: 24 },
+  liveIndicator: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+    backgroundColor: '#fff',
+    alignSelf: 'flex-start',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#eee',
   },
-  scanningText: { fontSize: 14, color: '#444', fontWeight: '500' },
+  pulseDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#e53935' },
+  liveText: { fontSize: 11, fontWeight: '800', color: '#e53935', letterSpacing: 1 },
+  pageTitle: { fontSize: 28, fontWeight: '900', color: '#1a1a5e', marginBottom: 4 },
+  pageSubtitle: { fontSize: 14, color: '#888' },
 
-  // ── Card ──
-  card: {
-    backgroundColor: '#ffffff',
-    borderRadius: 16,
-    padding: 18,
+  // ── Risk Card ──
+  riskCard: {
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    padding: 20,
     marginBottom: 16,
+    shadowColor: '#1a3a8c',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 3,
+  },
+  riskHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
+  riskTitle: { fontSize: 15, fontWeight: '800', color: '#1a1a5e', marginBottom: 6 },
+  riskPill: { alignSelf: 'flex-start', paddingHorizontal: 12, paddingVertical: 4, borderRadius: 20 },
+  riskLabel: { fontSize: 12, fontWeight: '900' },
+  riskPercentage: { fontSize: 42, fontWeight: '900', color: '#1a1a5e' },
+  percentSign: { fontSize: 18, color: '#999' },
+
+  progressContainer: { marginTop: 10 },
+  progressBarBase: { height: 10, backgroundColor: '#eee', borderRadius: 5, overflow: 'visible', position: 'relative' },
+  progressGradient: { height: '100%', width: '100%', borderRadius: 5 },
+  indicator: {
+    position: 'absolute',
+    top: -5,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#fff',
+    borderWidth: 3,
+    borderColor: '#1a1a5e',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  progressLabels: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 12 },
+  progressText: { fontSize: 11, fontWeight: '800', color: '#999', letterSpacing: 1 },
+
+  // ── Transcript ──
+  transcriptCard: {
+    backgroundColor: '#fff',
+    borderRadius: 20,
+    padding: 20,
+    marginBottom: 16,
+    shadowColor: '#1a3a8c',
     shadowOpacity: 0.06,
-    shadowRadius: 8,
     elevation: 2,
   },
+  transcriptHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  transcriptTitle: { fontSize: 17, fontWeight: '900', color: '#1a1a5e' },
+  pillBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
+  pillText: { fontSize: 10, fontWeight: '900', color: '#fff', letterSpacing: 0.5 },
 
-  // ── Risk Level ──
-  riskHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 14,
-  },
-  riskLeft: { flex: 1 },
-  riskTitle: { fontSize: 15, fontWeight: '700', color: '#1a1a5e', marginBottom: 4 },
-  riskLevel: { fontSize: 15, fontWeight: '800' },
-  riskSubtitle: { fontSize: 13, color: '#888' },
-  riskScore: { fontSize: 36, fontWeight: '900', color: '#1a1a5e' },
-
-  // Progress bar
-  progressBarBg: {
-    height: 12,
-    borderRadius: 6,
-    overflow: 'hidden',
-    backgroundColor: '#e0e0e8',
-    marginBottom: 6,
-    position: 'relative',
-  },
-  progressBarFill: {
-    flexDirection: 'row',
-    height: '100%',
-    borderRadius: 6,
-    overflow: 'hidden',
-  },
-  segment: { height: '100%' },
-  progressIndicator: {
-    position: 'absolute',
-    top: -3,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: '#fff',
-    borderWidth: 2.5,
-    borderColor: '#1a1a5e',
-    marginLeft: -9,
-  },
-  progressLabels: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: 4,
-  },
-  progressLabel: { fontSize: 11, color: '#aaa', fontWeight: '600', letterSpacing: 0.5 },
-
-  // ── Transcription ──
-  transcriptionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 16,
-  },
-  transcriptionTitle: { fontSize: 16, fontWeight: '700', color: '#1a1a5e' },
-  realtimeBadge: {
-    backgroundColor: '#1a1a5e',
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: 8,
-  },
-  realtimeText: { color: '#fff', fontSize: 11, fontWeight: '800', letterSpacing: 0.5 },
-
-  // Messages
   messageList: { gap: 16 },
-  messageRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
-  msgAvatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  msgAvatarCaller: { backgroundColor: '#e8e8f0' },
-  msgAvatarUser: { backgroundColor: '#1a1a5e' },
-  msgAvatarIcon: { fontSize: 16 },
-  msgContent: { flex: 1 },
-  msgText: { fontSize: 14, color: '#222', lineHeight: 20, fontWeight: '400', marginBottom: 4 },
-  msgTime: { fontSize: 11, color: '#aaa' },
+  messageRow: { flexDirection: 'row', gap: 12 },
+  avatar: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  avatarCaller: { backgroundColor: '#f0f2f8' },
+  avatarUser: { backgroundColor: '#1a3a8c' },
+  avatarIcon: { fontSize: 18 },
+  messageContent: { flex: 1 },
+  messageText: { fontSize: 14, color: '#333', lineHeight: 22, fontWeight: '500', marginBottom: 4 },
+  messageTime: { fontSize: 11, color: '#999' },
 
-  // ── Flag Button ──
-  bottomBar: {
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    paddingBottom: 28,
-    backgroundColor: '#f2f2f7',
+  // ── Safety ──
+  safetyCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: '#eef1f8',
+    padding: 16,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#dde3f0',
   },
-  flagBtn: {
-    backgroundColor: '#8B1A1A',
-    borderRadius: 50,
+  safetyIcon: { fontSize: 24 },
+  safetyText: { flex: 1, fontSize: 13, color: '#1a3a8c', fontWeight: '600', lineHeight: 18 },
+
+  // ── Bottom Actions ──
+  bottomActions: {
+    flexDirection: 'row',
+    padding: 16,
+    gap: 12,
+    backgroundColor: '#fff',
+    borderTopWidth: 1,
+    borderTopColor: '#eee',
+  },
+  endBtn: {
+    flex: 1,
+    backgroundColor: '#fdecea',
+    borderRadius: 16,
+    paddingVertical: 18,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 18,
-    gap: 10,
-    shadowColor: '#8B1A1A',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 10,
-    elevation: 6,
+    gap: 8,
   },
-  flagIcon: { fontSize: 20 },
-  flagText: { color: '#ffffff', fontWeight: '800', fontSize: 17 },
+  endIcon: { fontSize: 18, color: '#e53935', transform: [{ rotate: '135deg' }] },
+  endText: { fontSize: 15, fontWeight: '900', color: '#e53935' },
+  reportBtn: {
+    flex: 2,
+    backgroundColor: '#e53935',
+    borderRadius: 16,
+    paddingVertical: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    shadowColor: '#e53935',
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  reportIcon: { fontSize: 18 },
+  reportText: { fontSize: 15, fontWeight: '900', color: '#fff', letterSpacing: 1 },
 });
